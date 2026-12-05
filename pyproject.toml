@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "glancehop"
+version = "0.1.0"
+description = "Move the cursor to the screen you look at, using the webcam."
+requires-python = ">=3.11,<3.13"
+license = { text = "MIT" }
+dependencies = [
+    "certifi",
+    "mediapipe>=0.10.14",
+    "numpy",
+    "pynput>=1.7",
+    "pyobjc-framework-Quartz; sys_platform == 'darwin'",
+    "pyobjc-framework-Cocoa; sys_platform == 'darwin'",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov"]
+
+[tool.setuptools]
+packages = ["glancehop"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["glancehop"]
+branch = true
+# Hardware only: camera, MediaPipe, pynput, Quartz.
+omit = ["glancehop/hardware.py", "glancehop/mac.py", "glancehop/__main__.py"]
