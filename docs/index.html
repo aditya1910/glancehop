@@ -32,7 +32,7 @@
   .btn-coffee { background: var(--coffee); color: #000; }
   .btn-coffee:hover { filter: brightness(0.95); }
   .meta { color: var(--muted); font-size: 14px; margin-top: 14px; }
-  .scene { margin: 44px auto 8px; max-width: 760px; }
+  .scene { display: block; margin: 44px auto 8px; width: 100%; max-width: 860px; aspect-ratio: 16 / 9; border-radius: 18px; background: #111113; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
   section { padding: 56px 0; border-top: 1px solid var(--line); }
   h2 { font-size: 32px; letter-spacing: -0.01em; margin: 0 0 28px; text-align: center; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
@@ -84,19 +84,8 @@
     </div>
     <p class="meta">Free · macOS 13 or later · Apple silicon (M1 to M4) · Version 0.1 beta</p>
 
-    <svg class="scene" viewBox="0 0 760 280" role="img" aria-label="Three screens. The middle one is highlighted and the cursor is in its centre.">
-      <defs>
-        <linearGradient id="glow" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0a66ff" stop-opacity=".22"/><stop offset="1" stop-color="#0a66ff" stop-opacity=".06"/></linearGradient>
-      </defs>
-      <g fill="none" stroke="#8e8e93" stroke-width="3">
-        <rect x="30" y="120" width="170" height="108" rx="8"/><path d="M15 236h200l-12 12H27z" fill="#8e8e93" fill-opacity=".25"/>
-        <rect x="250" y="40" width="270" height="168" rx="10" stroke="#0a66ff" stroke-width="4" fill="url(#glow)"/><path d="M370 208v26m-40 0h80"/>
-        <rect x="570" y="20" width="130" height="214" rx="10"/><path d="M635 234v14m-30 0h60"/>
-      </g>
-      <path d="M380 114l0 30 8-8 6 13 6-3-6-12 11 0z" fill="#1d1d1f" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
-      <g transform="translate(115 262)"><circle r="5" fill="#0a66ff"/></g>
-      <path d="M115 258 C 200 200, 300 160, 372 128" stroke="#0a66ff" stroke-width="2" stroke-dasharray="6 7" fill="none" opacity=".7"/>
-    </svg>
+    <video class="scene" src="media/demo.mp4" poster="media/demo-poster.jpg" autoplay muted loop playsinline preload="metadata"
+           aria-label="Animation: you look from the laptop to a monitor, and the cursor jumps to that monitor's centre."></video>
     <p class="meta">The camera on your laptop sees where your head and eyes point. The cursor jumps once to the centre of that screen, then it is yours again.</p>
   </div>
 
