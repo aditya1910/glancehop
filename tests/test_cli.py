@@ -213,14 +213,30 @@ def test_run_debug_writes_csv(runtime, tmp_path):
     assert any(line.startswith("Debug log:") for line in runtime.lines)
 
 
-def test_first_start_full_then_quick_with_history(runtime, tmp_path):
+def test_first_start_full_then_short_check(runtime, tmp_path):
     args = cli.build_parser().parse_args(["--home", str(tmp_path), "run"])
     for _ in range(2):
         frames = []
         cli.cmd_run(args, runtime, should_stop=lambda: frames.append(1) or len(frames) > 20)
     calibrating = [line for line in runtime.lines if line.startswith("Calibrating")]
-    assert calibrating[0].startswith("Calibrating (30 s)") and calibrating[1].startswith("Calibrating (5 s)")
-    assert any(line == "Combined with 1 earlier calibration:" for line in runtime.lines)
+    assert calibrating[0].startswith("Calibrating (30 s)") and calibrating[1].startswith("Calibrating (10 s)")
+    assert any(line.startswith("Saved calibration fits") for line in runtime.lines)
+    assert len((tmp_path / "calibrations.jsonl").read_text().splitlines()) == 1
+
+
+def test_check_that_does_not_fit_falls_back_to_full(runtime, tmp_path):
+    assert cli.main(["--home", str(tmp_path), "calibrate"], runtime) == 0
+    CENTRES[LAPTOP.id], CENTRES[DELL.id] = CENTRES[DELL.id], CENTRES[LAPTOP.id]
+    try:
+        args = cli.build_parser().parse_args(["--home", str(tmp_path), "run"])
+        frames = []
+        cli.cmd_run(args, runtime, should_stop=lambda: frames.append(1) or len(frames) > 20)
+    finally:
+        CENTRES[LAPTOP.id], CENTRES[DELL.id] = CENTRES[DELL.id], CENTRES[LAPTOP.id]
+    calibrating = [line for line in runtime.lines if line.startswith("Calibrating")]
+    assert [line[:17] for line in calibrating] == ["Calibrating (30 s", "Calibrating (10 s", "Calibrating (30 s"]
+    assert any(line.startswith("The check does not match") for line in runtime.lines)
+    assert "Full calibration" in runtime.spoken
     assert len((tmp_path / "calibrations.jsonl").read_text().splitlines()) == 2
 
 

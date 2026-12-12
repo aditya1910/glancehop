@@ -52,3 +52,16 @@ def test_default_download_writes_file(tmp_path, monkeypatch):
     monkeypatch.setattr(model.urllib.request, "urlopen", fake_urlopen)
     path = ensure_model(tmp_path, "hand", out=lambda _: None)
     assert path.read_bytes() == b"bytes" and seen["url"] == MODELS["hand"][1] and seen["context"] is not None
+
+
+def test_bundled_model_wins(tmp_path, monkeypatch):
+    import sys
+
+    bundle = tmp_path / "bundle"
+    (bundle / "models").mkdir(parents=True)
+    (bundle / "models" / MODELS["face"][0]).write_bytes(b"x")
+    monkeypatch.setattr(sys, "_MEIPASS", str(bundle), raising=False)
+    assert ensure_model(tmp_path / "home", download=lambda *a: pytest.fail("downloaded")) == \
+        bundle / "models" / MODELS["face"][0]
+    path = ensure_model(tmp_path / "home", "hand", download=lambda url, dest: dest.write_bytes(b"h"), out=lambda _: None)
+    assert path == model_path(tmp_path / "home", "hand")

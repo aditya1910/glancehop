@@ -2,9 +2,39 @@
 
 Look at a screen and the cursor jumps to its centre. GlanceHop uses only the webcam, and all processing stays on your Mac.
 
-Prototype for macOS (Apple silicon), Python 3.11 or 3.12. See [DESIGN.md](DESIGN.md) for how it works.
+**Download the Mac app:** [aditya1910.github.io/glancehop](https://aditya1910.github.io/glancehop). If it helps you, [buy me a coffee](https://buymeacoffee.com/aditya1910).
 
-## Setup
+macOS 13+ on Apple silicon. The command-line version needs Python 3.11 or 3.12. See [DESIGN.md](DESIGN.md) for how it works.
+
+## Mac app (DMG)
+
+1. Download `GlanceHop-<version>.dmg`, open it and drag **GlanceHop** to **Applications**.
+2. The app is not signed with an Apple Developer ID. The first time, open it, then go to **System Settings > Privacy & Security** and click **Open Anyway**.
+3. Allow **Camera** when macOS asks. Allow **GlanceHop** under **Accessibility** and **Input Monitoring** too (for the error report and the hotkey), then quit and reopen GlanceHop.
+
+GlanceHop has no window and no Dock icon. It is the eye icon in the menu bar:
+
+| Menu item | What it does |
+|---|---|
+| status line | what GlanceHop does now: calibrating, looking at a screen, paused, or an error |
+| Stop / Start tracking | stops and starts the camera |
+| Recalibrate (10 s check) | runs the start check again (a full calibration if no saved one matches) |
+| Full calibration (30 s) | ignores the saved calibration |
+| Show report | error report for the last session and all sessions |
+| Open log | `~/.glancehop/app.log`, everything the app printed |
+| Debug log (next start) | writes the per-frame CSV from the next start |
+
+Settings and data are in `~/.glancehop/`, the same as the command-line version. Each new build of the unsigned app counts as a new app for macOS, so after an update you may need to allow the permissions again.
+
+To build the DMG yourself (Apple silicon):
+
+```sh
+source .venv/bin/activate
+pip install -e ".[dev,app]"
+./packaging/build_dmg.sh        # dist/GlanceHop-0.1.0.dmg
+```
+
+## Setup (command line)
 
 ```sh
 cd ~/work/A-projects/glancehop
@@ -30,7 +60,7 @@ After you grant a permission, quit and reopen the terminal app. If macOS lists t
 ## Run
 
 ```sh
-python -m glancehop run          # calibrate (30 s first time, 5 s after), then live gaze screen + cursor jumps
+python -m glancehop run          # calibrate (30 s first time, 10 s check after), then live gaze screen + cursor jumps
 python -m glancehop report       # error-rate report: last session + all sessions
 python -m glancehop screens      # list screens
 python -m glancehop calibrate    # calibrate only
@@ -38,7 +68,7 @@ python -m glancehop calibrate    # calibrate only
 
 `run` calibrates first, every time: your Mac says "Look at the laptop", "Look at the left monitor" (and so on), the cursor moves to that screen's centre, and you look there until the next name. The 30 s are split over all screens (2 screens: 15 s each, of which up to 3 s is to turn). It says "Calibration done", then tracking starts.
 
-Every start calibration is kept in `~/.glancehop/calibrations.jsonl`. The first start (or a new set of screens) takes the full 30 s. After that a start takes 5 s: the fresh 5 s set where you sit now, and the last 10 calibrations set how far apart the screens look. `run --full` forces the full 30 s (for example after you move the desk); `--quick-seconds 8` changes the 5 s. The 10 s recalibration after a break is not kept, because it may be a different person. During `run`, the status line shows the gaze screen and the raw label for each frame (`no face` or `away` when no screen matches). When you look at another screen, the cursor jumps once to its centre. After that the cursor is yours until you look at a different screen. **Cmd+Opt+G** jumps to the centre of the screen you look at again. Ctrl+C stops.
+Full 30 s calibrations are kept in `~/.glancehop/calibrations.jsonl`. The first start, or a start with different screens or screen positions, takes the full 30 s. After that a start takes a 10 s check: it only measures how far your head moved since the last full calibration (for example 3 degrees lower) and shifts all screens by that amount. How far apart the screens are stays from the full calibration. If the check does not fit (a screen is too far from where it should be, or the screens look swapped), your Mac says "Full calibration" and does the 30 s again. After a break, the same check runs. `run --full` forces the full 30 s (for example after you move the desk); `--quick-seconds 15` changes the 10 s. During `run`, the status line shows the gaze screen and the raw label for each frame (`no face` or `away` when no screen matches). When you look at another screen, the cursor jumps once to its centre. After that the cursor is yours until you look at a different screen. **Cmd+Opt+G** jumps to the centre of the screen you look at again. Ctrl+C stops.
 
 Options:
 - `--camera N`: camera index. The default is 0. If your iPhone (Continuity Camera) takes index 0, use `--camera 1`.

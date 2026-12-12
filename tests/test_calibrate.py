@@ -52,6 +52,9 @@ def test_calibrate_warns_on_similar_screens(screens, cursor, clock):
     read = gaze_reader(screens, cursor, clock, np.random.default_rng(0), overlap=True)
     calibrate_screens(screens, read, cursor, clock, lines.append)
     assert any("Warning" in line for line in lines)
+    lines.clear()
+    calibrate_screens(screens, read, cursor, clock, lines.append, report=False)
+    assert not any("Warning" in line or "apart" in line for line in lines)
 
 
 def test_calibrate_fails_without_face(screens, cursor, clock):

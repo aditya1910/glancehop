@@ -1,42 +1,59 @@
-"""Calibration history: every start calibration is kept, and a quick calibration is combined with recent ones."""
+"""Calibration history: full calibrations are kept; a short check shifts the latest one to where you sit now."""
 
 import json
-from dataclasses import asdict, replace
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
-from typing import Sequence
+from typing import Optional, Sequence
 
 import numpy as np
 
-from .classifier import Calibration, profile_from_dict
+from .classifier import Calibration, profile_from_dict, separations
 from .geometry import Screen
 
-HISTORY_SIZE = 10
+FULL = "full"
+# Each screen may be off by at most this share of the closest pair's distance, so no screen can pass for another.
+FIT_SHARE = 0.5
 
 
-def append_history(path: Path, calibration: Calibration, kind: str) -> None:
+@dataclass(frozen=True)
+class Adjustment:
+    calibration: Optional[Calibration]
+    offset: tuple[float, ...]
+    worst: float
+    limit: float
+
+
+def append_history(path: Path, calibration: Calibration) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    entry = {"kind": kind, "created_at": calibration.created_at, "scale": list(calibration.scale),
+    entry = {"kind": FULL, "created_at": calibration.created_at, "scale": list(calibration.scale),
              "screens": [asdict(p) for p in calibration.profiles]}
     with path.open("a") as fh:
         fh.write(json.dumps(entry) + "\n")
 
 
 def load_history(path: Path) -> list[Calibration]:
+    """Full calibrations only; older files also hold short ones, which are too noisy to reuse."""
     if not path.exists():
         return []
     history = []
     for line in path.read_text().splitlines():
-        if line.strip():
-            raw = json.loads(line)
+        if not line.strip():
+            continue
+        raw = json.loads(line)
+        if raw.get("kind") == FULL:
             profiles = tuple(profile_from_dict(p) for p in raw["screens"])
             history.append(Calibration(profiles, tuple(raw["scale"]), raw.get("created_at", "")))
     return history
 
 
+def _layout(screens) -> set:
+    return {(s.id, tuple(float(v) for v in s.bounds)) for s in screens}
+
+
 def matching(history: Sequence[Calibration], screens: Sequence[Screen]) -> list[Calibration]:
-    """Calibrations made with exactly the screens that are connected now."""
-    wanted = {s.id for s in screens}
-    return [c for c in history if {p.screen_id for p in c.profiles} == wanted]
+    """Calibrations made with the same screens in the same positions as now."""
+    wanted = _layout(screens)
+    return [c for c in history if {(p.screen_id, tuple(float(v) for v in p.bounds)) for p in c.profiles} == wanted]
 
 
 def _centroids(calibration: Calibration, ids: Sequence[int]) -> np.ndarray:
@@ -44,16 +61,20 @@ def _centroids(calibration: Calibration, ids: Sequence[int]) -> np.ndarray:
     return np.asarray([by_id[i] for i in ids], dtype=float)
 
 
-def combine_calibrations(fresh: Calibration, earlier: Sequence[Calibration], size: int = HISTORY_SIZE) -> Calibration:
-    """Where you sit now comes from `fresh`; how far apart the screens look is averaged over recent calibrations.
+def shift_to_posture(saved: Calibration, check: Calibration) -> Adjustment:
+    """Move every saved screen by the average offset seen in a short check.
 
-    Each calibration's shape is its centroids minus their mean. The result is fresh mean + average shape,
-    so a fresh calibration with two screens swapped still has the right mean and only 1/size of the shape.
+    Shape and scale stay from the full calibration. When a screen in the check is too far from its shifted
+    saved position, the check does not fit and `calibration` is None.
     """
-    ids = [p.screen_id for p in fresh.profiles]
-    recent = [fresh, *earlier[-(size - 1):]] if size > 1 else [fresh]
-    shapes = [c - c.mean(axis=0) for c in (_centroids(cal, ids) for cal in recent)]
-    centroids = _centroids(fresh, ids).mean(axis=0) + np.mean(shapes, axis=0)
-    scale = np.mean([cal.scale for cal in recent], axis=0)
-    profiles = tuple(replace(p, centroid=tuple(c.tolist())) for p, c in zip(fresh.profiles, centroids))
-    return replace(fresh, profiles=profiles, scale=tuple(scale.tolist()))
+    ids = [p.screen_id for p in saved.profiles]
+    base, now = _centroids(saved, ids), _centroids(check, ids)
+    offset = (now - base).mean(axis=0)
+    worst = float(np.linalg.norm((now - base - offset) / np.asarray(saved.scale), axis=1).max())
+    limit = FIT_SHARE * min(dist for _, _, dist in separations(saved))
+    shifted = None
+    if worst <= limit:
+        profiles = tuple(replace(p, centroid=tuple((np.asarray(p.centroid) + offset).tolist()))
+                         for p in saved.profiles)
+        shifted = replace(saved, profiles=profiles, created_at=check.created_at)
+    return Adjustment(shifted, tuple(offset.tolist()), worst, limit)

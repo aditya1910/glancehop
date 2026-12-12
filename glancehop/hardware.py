@@ -28,7 +28,7 @@ class FeatureStream:
         self._cap = cv2.VideoCapture(camera_index, cv2.CAP_AVFOUNDATION)
         if not self._cap.isOpened():
             raise GlanceHopError(
-                f"Cannot open camera {camera_index}. Give your terminal app Camera access "
+                f"Cannot open camera {camera_index}. Give Camera access to GlanceHop or to your terminal app "
                 "(System Settings > Privacy & Security > Camera), then try again."
             )
         self._cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)

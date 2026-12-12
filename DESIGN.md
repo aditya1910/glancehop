@@ -29,7 +29,7 @@ hotkey (pynput) ----------------------------------------------------------------
 
 9. **Hand on face**: the MediaPipe Hand Landmarker runs on frames with one face. If a hand's box covers at least 2% of the face box, the frame is `HandOnFace(features)`: classification uses only pitch, iris_x and iris_y (yaw is disturbed by the hand; measured on 2026-12-05: eye values moved ≤0.04 with a hand, yaw std rose from 1.4° to 6.7°), dwell is 0.3 s, and the jump filter is skipped. Calibration skips these frames. A jump filter rejects frames whose yaw/pitch moved faster than 400°/s from the last accepted frame; two agreeing frames accept a real fast turn. Cost: about 10 ms per frame extra (33 ms per frame total measured).
 
-10. **Calibration history** (`history.py`): every start calibration is appended to `~/.glancehop/calibrations.jsonl`. With earlier calibrations for the same set of display ids, `run` does a 5 s calibration and combines: centroids = fresh mean over screens (current posture) + average shape (centroids minus their mean) of the last 10 calibrations; scale = mean of the last 10. A swapped fresh calibration keeps the right mean and only 1/10 of the shape. Break recalibrations are not stored.
+10. **Calibration history** (`history.py`): only full calibrations are appended to `~/.glancehop/calibrations.jsonl`; they match only when the display ids and their bounds are the same as now. With a match, `run` (and the return from a break) does a 10 s check and shifts the latest full calibration by the mean offset between check and saved centroids (posture). Shape and scale stay from the full calibration, because a short calibration has too few settled samples to trust them. The check fits when every screen's residual after the shift, in scaled units, is at most half the smallest separation between saved screens; otherwise a full calibration runs. Older `quick` entries are ignored.
 
 ## Boundaries
 Hardware sits behind small interfaces, so the logic is tested with fakes and a Windows backend can be added:
@@ -48,3 +48,7 @@ Menu-bar app, auto start, code signing, packaging, Windows port, k-NN or a learn
 - **Lighting and glasses** can make iris features noisy. Head pose usually carries the signal for screens this far apart.
 - **Posture change** after calibration moves the centroids. Fix: restart `run`, which calibrates again. Later: adapt the centroids slowly during use.
 - **Continuity Camera**: the iPhone can take camera index 0. Use `--camera 1` if that happens.
+
+## Mac app
+
+`menubar.py` is an AppKit status item (no Dock icon, `LSUIElement`). `app.Tracker` runs the same `cmd_run` in a worker thread, sends its output to `~/.glancehop/app.log`, and turns status lines into a short menu title. Stop sets an event; the camera stream then raises on the next read, so a stop also ends a calibration. Camera access is asked on the main thread through AVFoundation, because OpenCV cannot ask from a worker thread (`OPENCV_AVFOUNDATION_SKIP_AUTH=1`). PyInstaller (`packaging/GlanceHop.spec`) bundles Python, MediaPipe and both models; `packaging/build_dmg.sh` makes an unsigned, ad-hoc signed DMG.

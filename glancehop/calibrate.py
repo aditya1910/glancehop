@@ -34,6 +34,7 @@ def calibrate_screens(
     total_seconds: float = 30.0,
     min_samples: int = 8,
     announce: Callable[[str], None] = lambda _: None,
+    report: bool = True,
 ) -> Calibration:
     """Split `total_seconds` over the screens: part to turn and settle, the rest to record samples."""
     per_screen = total_seconds / len(screens)
@@ -55,7 +56,8 @@ def calibrate_screens(
         samples[screen] = rows
     announce("Calibration done")
     calibration = fit(samples)
-    report_quality(calibration, samples, out)
+    if report:
+        report_quality(calibration, samples, out)
     return calibration
 
 

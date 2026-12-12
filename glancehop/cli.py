@@ -4,13 +4,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from .calibrate import GOOD_SEPARATION, calibrate_screens
-from .classifier import Calibration, NearestCentroid, save_calibration, separations
+from .calibrate import calibrate_screens
+from .classifier import Calibration, NearestCentroid, save_calibration
 from .debuglog import DebugLog, NullDebugLog, debug_log_path
 from .engine import BreakWatcher, DryRunCursor, GazeEngine, Pacer, run_loop
 from .errors import CalibrationError, GlanceHopError
 from .geometry import Point, Screen
-from .history import append_history, combine_calibrations, load_history, matching
+from .history import append_history, load_history, matching, shift_to_posture
 from .metrics import SessionMetrics, append_session, combine, format_report, load_sessions
 from .smoothing import GazeSmoother
 from .trigger import WarpController
@@ -20,9 +20,8 @@ DEFAULT_HOTKEY = "<cmd>+<alt>+g"
 FPS = 30
 DEFAULT_DWELL = 0.1
 DEFAULT_CALIBRATION_SECONDS = 30.0
-DEFAULT_QUICK_SECONDS = 5.0
+DEFAULT_QUICK_SECONDS = 10.0
 DEFAULT_BREAK_AFTER = 30.0
-RECALIBRATION_SECONDS = 10.0
 
 
 def _print(text: str) -> None:
@@ -60,13 +59,13 @@ def build_parser() -> argparse.ArgumentParser:
         cmd.add_argument("--seconds", type=float, default=DEFAULT_CALIBRATION_SECONDS,
                          help=f"full calibration time for all screens together (default {DEFAULT_CALIBRATION_SECONDS:.0f})")
     run.add_argument("--quick-seconds", type=float, default=DEFAULT_QUICK_SECONDS,
-                     help=f"start calibration when earlier calibrations exist (default {DEFAULT_QUICK_SECONDS:.0f})")
+                     help=f"short check at start when a full calibration for these screens exists (default {DEFAULT_QUICK_SECONDS:.0f})")
     run.add_argument("--full", action="store_true", help="ignore earlier calibrations and do the full calibration")
     run.add_argument("--hotkey", default=DEFAULT_HOTKEY, help=f"pynput hotkey (default {DEFAULT_HOTKEY})")
     run.add_argument("--dry-run", action="store_true", help="print warps instead of moving the cursor")
     run.add_argument("--break-after", type=float, default=DEFAULT_BREAK_AFTER,
-                     help=f"seconds with no face that count as a break; a returning face is recalibrated "
-                          f"for {RECALIBRATION_SECONDS:.0f} s (default {DEFAULT_BREAK_AFTER:.0f})")
+                     help=f"seconds with no face that count as a break; a returning face gets the "
+                          f"short check again (default {DEFAULT_BREAK_AFTER:.0f})")
     run.add_argument("--debug", action="store_true",
                      help="write a per-frame CSV (features, distance to each screen, decisions) to ~/.glancehop/debug/")
     run.add_argument("--dwell", type=float, default=DEFAULT_DWELL,
@@ -98,11 +97,12 @@ def cmd_screens(args, runtime: Runtime) -> int:
     return 0
 
 
-def _calibrate(args, runtime: Runtime, screens: list[Screen], read, seconds: Optional[float] = None) -> Calibration:
+def _calibrate(args, runtime: Runtime, screens: list[Screen], read, seconds: Optional[float] = None,
+               report: bool = True) -> Calibration:
     seconds = seconds or args.seconds
     runtime.out(f"Calibrating ({seconds:.0f} s). Sit as usual. Look at each screen when your Mac names it.")
     calibration = calibrate_screens(
-        screens, read, runtime.cursor, runtime.clock, runtime.out, seconds, announce=runtime.announce
+        screens, read, runtime.cursor, runtime.clock, runtime.out, seconds, announce=runtime.announce, report=report
     )
     save_calibration(calibration, args.home / "calibration.json")
     return calibration
@@ -112,29 +112,36 @@ def _history_path(args) -> Path:
     return args.home / "calibrations.jsonl"
 
 
-def _start_calibration(args, runtime: Runtime, screens: list[Screen], read) -> Calibration:
-    """Full calibration the first time; after that a quick one combined with recent calibrations."""
-    earlier = matching(load_history(_history_path(args)), screens)
-    if args.full or not earlier:
-        calibration = _calibrate(args, runtime, screens, read)
-        append_history(_history_path(args), calibration, "full")
-        return calibration
-    fresh = _calibrate(args, runtime, screens, read, args.quick_seconds)
-    append_history(_history_path(args), fresh, "quick")
-    combined = combine_calibrations(fresh, earlier)
-    save_calibration(combined, args.home / "calibration.json")
-    used = min(len(earlier), 9)
-    runtime.out(f"Combined with {used} earlier calibration{'s' if used != 1 else ''}:")
-    for name_a, name_b, dist in separations(combined):
-        runtime.out(f"  {name_a} vs {name_b}: {dist:.1f} apart (want {GOOD_SEPARATION:.0f}+)")
-    return combined
+def _full_calibration(args, runtime: Runtime, screens: list[Screen], read) -> Calibration:
+    calibration = _calibrate(args, runtime, screens, read)
+    append_history(_history_path(args), calibration)
+    return calibration
+
+
+def _start_calibration(args, runtime: Runtime, screens: list[Screen], read, force_full: bool = False) -> Calibration:
+    """Full calibration for a new screen setup; otherwise a short check that shifts the saved one."""
+    history = matching(load_history(_history_path(args)), screens)
+    if force_full or not history:
+        return _full_calibration(args, runtime, screens, read)
+    check = _calibrate(args, runtime, screens, read, args.quick_seconds, report=False)
+    adjustment = shift_to_posture(history[-1], check)
+    if adjustment.calibration is None:
+        runtime.out(f"The check does not match the saved calibration (off by {adjustment.worst:.1f}, "
+                    f"limit {adjustment.limit:.1f}). Doing a full calibration.")
+        runtime.announce("Full calibration")
+        return _full_calibration(args, runtime, screens, read)
+    save_calibration(adjustment.calibration, args.home / "calibration.json")
+    yaw, pitch = adjustment.offset[:2]
+    runtime.out(f"Saved calibration fits (off by {adjustment.worst:.1f}, limit {adjustment.limit:.1f}). "
+                f"Shifted it by yaw {yaw:+.1f}, pitch {pitch:+.1f} degrees.")
+    return adjustment.calibration
 
 
 def cmd_calibrate(args, runtime: Runtime) -> int:
     screens = _connected_screens(runtime)
     with runtime.open_features(args.camera, args.home) as stream:
         calibration = _calibrate(args, runtime, screens, _paced_reader(stream, runtime))
-    append_history(_history_path(args), calibration, "full")
+    append_history(_history_path(args), calibration)
     runtime.out("Calibration saved.")
     return 0
 
@@ -175,12 +182,12 @@ def _finish_session(state: _RunState) -> None:
 
 
 def _recalibrate_after_break(state: _RunState) -> None:
-    state.runtime.out("\nWelcome back. Recalibrating, because the person or the glasses may have changed.")
+    state.runtime.out("\nWelcome back. Checking the calibration, because the person or the glasses may have changed.")
     state.runtime.announce("Welcome back")
     state.debug.event("recalibrate")
     with state.metrics.suspended():
         try:
-            calibration = _calibrate(state.args, state.runtime, state.screens, state.read, RECALIBRATION_SECONDS)
+            calibration = _start_calibration(state.args, state.runtime, state.screens, state.read)
         except CalibrationError as exc:
             state.runtime.out(f"Recalibration failed ({exc}). Keeping the previous calibration.")
             return
@@ -212,7 +219,7 @@ def cmd_run(args, runtime: Runtime, should_stop: Optional[Callable[[], bool]] = 
     cursor = DryRunCursor(runtime.cursor, runtime.out) if args.dry_run else runtime.cursor
     with runtime.open_features(args.camera, args.home) as stream:
         read = _paced_reader(stream, runtime)
-        calibration = _start_calibration(args, runtime, screens, read)
+        calibration = _start_calibration(args, runtime, screens, read, args.full)
         controller: Optional[WarpController] = None
         metrics = SessionMetrics(screens, runtime.clock, lambda: controller.gaze, runtime.cursor.pressed)
         state = _RunState(args, runtime, screens, read, metrics, _open_debug_log(args, runtime, screens))

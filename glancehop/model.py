@@ -1,8 +1,9 @@
 import shutil
 import ssl
+import sys
 import urllib.request
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Optional
 
 import certifi
 
@@ -26,8 +27,17 @@ def model_path(home: Path, kind: str = "face") -> Path:
     return home / "models" / MODELS[kind][0]
 
 
+def bundled_dir() -> Optional[Path]:
+    """Models packed inside GlanceHop.app (PyInstaller unpacks data under sys._MEIPASS)."""
+    base = getattr(sys, "_MEIPASS", None)
+    return Path(base) / "models" if base else None
+
+
 def ensure_model(home: Path, kind: str = "face", download=_download,
                  out: Callable[[str], None] = print) -> Path:
+    bundle = bundled_dir()
+    if bundle and (bundle / MODELS[kind][0]).exists():
+        return bundle / MODELS[kind][0]
     path = model_path(home, kind)
     if path.exists():
         return path

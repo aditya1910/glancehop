@@ -15,10 +15,12 @@ dependencies = [
     "pynput>=1.7",
     "pyobjc-framework-Quartz; sys_platform == 'darwin'",
     "pyobjc-framework-Cocoa; sys_platform == 'darwin'",
+    "pyobjc-framework-AVFoundation; sys_platform == 'darwin'",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest", "pytest-cov"]
+app = ["pyinstaller>=6.10"]
 
 [tool.setuptools]
 packages = ["glancehop"]
@@ -29,5 +31,5 @@ testpaths = ["tests"]
 [tool.coverage.run]
 source = ["glancehop"]
 branch = true
-# Hardware only: camera, MediaPipe, pynput, Quartz.
-omit = ["glancehop/hardware.py", "glancehop/mac.py", "glancehop/__main__.py"]
+# Hardware and UI only: camera, MediaPipe, pynput, Quartz, AppKit menu.
+omit = ["glancehop/hardware.py", "glancehop/mac.py", "glancehop/menubar.py", "glancehop/__main__.py"]

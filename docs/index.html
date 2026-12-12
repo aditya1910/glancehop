@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GlanceHop: your cursor follows your eyes across screens</title>
+<meta name="description" content="Look at a screen and the cursor jumps there. For Macs with two or more screens. Uses the webcam only, and everything stays on your Mac.">
+<style>
+  :root {
+    --bg: #fbfbfd; --fg: #1d1d1f; --muted: #6e6e73; --line: #e5e5ea; --card: #fff;
+    --accent: #0a66ff; --accent-dark: #0050cc; --coffee: #ffdd00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111113; --fg: #f5f5f7; --muted: #a1a1a6; --line: #2c2c2e; --card: #1c1c1e; --accent: #3b8bff; --accent-dark: #2d74e0; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--fg); }
+  a { color: var(--accent); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; }
+  .logo { display: flex; gap: 10px; align-items: center; font-weight: 650; font-size: 19px; }
+  header nav a { margin-left: 22px; color: var(--muted); text-decoration: none; font-size: 15px; }
+  header nav a:hover { color: var(--fg); }
+  .hero { text-align: center; padding: 56px 0 24px; }
+  h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 18px; }
+  .lead { font-size: 21px; color: var(--muted); max-width: 640px; margin: 0 auto 32px; }
+  .actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 999px; font-weight: 600; text-decoration: none; font-size: 17px; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-ghost { border: 1px solid var(--line); color: var(--fg); }
+  .btn-coffee { background: var(--coffee); color: #000; }
+  .btn-coffee:hover { filter: brightness(0.95); }
+  .meta { color: var(--muted); font-size: 14px; margin-top: 14px; }
+  .scene { margin: 44px auto 8px; max-width: 760px; }
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 32px; letter-spacing: -0.01em; margin: 0 0 28px; text-align: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; }
+  .card h3 { margin: 0 0 6px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .step-no { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+  ol.install { max-width: 680px; margin: 0 auto; padding-left: 22px; }
+  ol.install li { margin-bottom: 12px; }
+  table { width: 100%; max-width: 680px; margin: 22px auto 0; border-collapse: collapse; font-size: 15.5px; }
+  td, th { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  details { max-width: 720px; margin: 0 auto 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+  .support { text-align: center; }
+  .support p { color: var(--muted); max-width: 560px; margin: 0 auto 24px; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--muted); font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  footer a { color: var(--muted); }
+  code { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--line); padding: 2px 6px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#0a66ff"/><path d="M5 14c2.6-4.3 5.6-6.4 9-6.4s6.4 2.1 9 6.4c-2.6 4.3-5.6 6.4-9 6.4S7.6 18.3 5 14z" fill="none" stroke="#fff" stroke-width="2"/><circle cx="14" cy="14" r="3" fill="#fff"/></svg>
+      GlanceHop
+    </div>
+    <nav><a href="#how">How it works</a><a href="#install">Install</a><a href="#faq">FAQ</a><a href="https://github.com/aditya1910/glancehop">GitHub</a></nav>
+  </header>
+
+  <div class="hero">
+    <h1>Look at a screen.<br>Your cursor is already there.</h1>
+    <p class="lead">GlanceHop uses your Mac's webcam to see which screen you look at, and moves the cursor to it. No more dragging the mouse across three monitors to find it.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="https://github.com/aditya1910/glancehop/releases/latest/download/GlanceHop.dmg">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Download for Mac
+      </a>
+      <a class="btn btn-coffee" href="https://buymeacoffee.com/aditya1910" target="_blank" rel="noopener">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V8zm13 1h1.5a2.5 2.5 0 0 1 0 5H17M7 3v2m4-2v2m4-2v2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        Buy me a coffee
+      </a>
+    </div>
+    <p class="meta">Free · macOS 13 or later · Apple silicon (M1 to M4) · Version 0.1 beta</p>
+
+    <svg class="scene" viewBox="0 0 760 280" role="img" aria-label="Three screens. The middle one is highlighted and the cursor is in its centre.">
+      <defs>
+        <linearGradient id="glow" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0a66ff" stop-opacity=".22"/><stop offset="1" stop-color="#0a66ff" stop-opacity=".06"/></linearGradient>
+      </defs>
+      <g fill="none" stroke="#8e8e93" stroke-width="3">
+        <rect x="30" y="120" width="170" height="108" rx="8"/><path d="M15 236h200l-12 12H27z" fill="#8e8e93" fill-opacity=".25"/>
+        <rect x="250" y="40" width="270" height="168" rx="10" stroke="#0a66ff" stroke-width="4" fill="url(#glow)"/><path d="M370 208v26m-40 0h80"/>
+        <rect x="570" y="20" width="130" height="214" rx="10"/><path d="M635 234v14m-30 0h60"/>
+      </g>
+      <path d="M380 114l0 30 8-8 6 13 6-3-6-12 11 0z" fill="#1d1d1f" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+      <g transform="translate(115 262)"><circle r="5" fill="#0a66ff"/></g>
+      <path d="M115 258 C 200 200, 300 160, 372 128" stroke="#0a66ff" stroke-width="2" stroke-dasharray="6 7" fill="none" opacity=".7"/>
+    </svg>
+    <p class="meta">The camera on your laptop sees where your head and eyes point. The cursor jumps once to the centre of that screen, then it is yours again.</p>
+  </div>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <div class="grid">
+      <div class="card"><div class="step-no">1</div><h3>Calibrate once</h3><p>Your Mac says "Look at the laptop", "Look at the left monitor". You look. 30 seconds, the first time only. After that, a 10-second check at each start.</p></div>
+      <div class="card"><div class="step-no">2</div><h3>Look at a screen</h3><p>GlanceHop reads your head and eye position from the webcam, about 30 times a second, on your Mac.</p></div>
+      <div class="card"><div class="step-no">3</div><h3>The cursor is there</h3><p>When you look at another screen, the cursor jumps to its centre. While you stay on that screen, the mouse is fully yours.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Made for real desks</h2>
+    <div class="grid">
+      <div class="card"><h3>Private by design</h3><p>No images are saved or sent. Face tracking runs on your Mac with Google's MediaPipe. The app works offline.</p></div>
+      <div class="card"><h3>No extra hardware</h3><p>Your built-in camera is enough. No eye tracker, no head strap.</p></div>
+      <div class="card"><h3>Works during video calls</h3><p>macOS shares the camera, so Zoom, Meet and Teams keep working while GlanceHop runs.</p></div>
+      <div class="card"><h3>Safe with people around</h3><p>When a second face is in view, GlanceHop pauses, so someone else's glance never moves your cursor.</p></div>
+      <div class="card"><h3>Hand on your chin? Fine.</h3><p>When a hand covers part of your face, GlanceHop keeps tracking with your eyes.</p></div>
+      <div class="card"><h3>Honest about errors</h3><p>A built-in report counts wrong and missed jumps, so you can see how well it works for you.</p></div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>Install</h2>
+    <ol class="install">
+      <li>Download <b>GlanceHop.dmg</b>, open it, and drag <b>GlanceHop</b> to <b>Applications</b>.</li>
+      <li>Open GlanceHop. The beta is not signed by Apple yet, so macOS blocks it the first time. Go to <b>System Settings &gt; Privacy &amp; Security</b> and click <b>Open Anyway</b>.</li>
+      <li>Allow the camera when macOS asks. Then allow GlanceHop under <b>Accessibility</b> and <b>Input Monitoring</b>, and open it again.</li>
+      <li>Find the eye icon in the menu bar. Follow the voice for the calibration, and you are done.</li>
+    </ol>
+    <table>
+      <tr><th>Permission</th><th>Why GlanceHop needs it</th></tr>
+      <tr><td>Camera</td><td>To see which screen you look at. Frames stay in memory and are never saved.</td></tr>
+      <tr><td>Accessibility</td><td>To notice your clicks and cursor moves, for the error report.</td></tr>
+      <tr><td>Input Monitoring</td><td>For the hotkey <code>Cmd+Opt+G</code>, which jumps to the screen you look at.</td></tr>
+    </table>
+  </section>
+
+  <section id="faq">
+    <h2>Questions</h2>
+    <details><summary>Does it work with one screen?</summary><p>No. GlanceHop is for two or more screens: a MacBook with a monitor, or several monitors.</p></details>
+    <details><summary>Does it work on Intel Macs or Windows?</summary><p>Not yet. The beta is for Macs with Apple silicon (M1 or later).</p></details>
+    <details><summary>How accurate is it?</summary><p>On the developer's desk (laptop and two monitors), fewer than 3 in 100 jumps were wrong. Screens that are far apart work best. Turn your head a little towards each screen, not only your eyes.</p></details>
+    <details><summary>Does it slow down my Mac?</summary><p>It uses about a third of one CPU core while it runs. You can stop tracking from the menu bar at any time, which also turns off the camera.</p></details>
+    <details><summary>What if I move my desk or add a monitor?</summary><p>GlanceHop notices a new screen setup and calibrates again. You can also choose "Full calibration" in the menu.</p></details>
+    <details><summary>Is it open source?</summary><p>Yes, under the MIT licence. The code is on <a href="https://github.com/aditya1910/glancehop">GitHub</a>.</p></details>
+  </section>
+
+  <section class="support">
+    <h2>Like it?</h2>
+    <p>GlanceHop is free and made in spare time. If it saves you a few mouse trips a day, a coffee helps keep it going.</p>
+    <a class="btn btn-coffee" href="https://buymeacoffee.com/aditya1910" target="_blank" rel="noopener">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V8zm13 1h1.5a2.5 2.5 0 0 1 0 5H17M7 3v2m4-2v2m4-2v2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      Buy me a coffee
+    </a>
+  </section>
+
+  <footer>
+    <span>GlanceHop · MIT licence</span>
+    <span><a href="https://github.com/aditya1910/glancehop">Source code</a> · <a href="https://github.com/aditya1910/glancehop/issues">Report a problem</a></span>
+  </footer>
+</div>
+</body>
+</html>
