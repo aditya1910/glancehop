@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MacBook external monitor setup: dual and triple monitor guide for Mac</title>
+<meta name="description" content="Just bought a monitor for your MacBook? How many monitors your Mac supports, which cable to use, how to arrange displays, sharp text, portrait mode, and how to stop losing the cursor.">
+<link rel="canonical" href="https://aditya1910.github.io/glancehop/mac-external-monitor-setup/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="MacBook external monitor setup: the practical guide">
+<meta property="og:description" content="How many monitors your Mac supports, cables, arranging displays, sharp text, portrait mode, and not losing the cursor.">
+<meta property="og:url" content="https://aditya1910.github.io/glancehop/mac-external-monitor-setup/">
+<meta property="og:image" content="https://aditya1910.github.io/glancehop/media/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "MacBook external monitor setup: dual and triple monitor guide for Mac", "datePublished": "2026-12-12", "dateModified": "2026-12-12", "author": {"@type": "Person", "name": "Aditya Dokania", "url": "https://github.com/aditya1910"}, "image": "https://aditya1910.github.io/glancehop/media/og.jpg", "mainEntityOfPage": "https://aditya1910.github.io/glancehop/mac-external-monitor-setup/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+  {"@type": "Question", "name": "How many external monitors does my MacBook support?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on the chip. Some base-chip MacBooks support only one external display, while Pro and Max chips support several. Check your model's tech specs page on apple.com under 'Display Support'."}},
+  {"@type": "Question", "name": "How do I arrange two monitors on a Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Open System Settings > Displays, click Arrange, and drag the screens so they match where they stand on your desk. Align the edges, so the cursor crosses where you expect."}},
+  {"@type": "Question", "name": "Why is text blurry on my external monitor on a Mac?", "acceptedAnswer": {"@type": "Answer", "text": "macOS looks sharpest at about 220 pixels per inch. A 27-inch 1440p monitor has about 109, so text looks softer than on a MacBook. A 27-inch 4K or 5K monitor looks much sharper."}},
+  {"@type": "Question", "name": "How do I find the cursor on multiple monitors on a Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Turn on 'Shake mouse pointer to locate' in System Settings > Accessibility > Display > Pointer, make the pointer larger, or use GlanceHop, a free app that moves the cursor to the monitor you look at."}}
+]}</script>
+<style>
+  :root { --bg: #fbfbfd; --fg: #1d1d1f; --muted: #6e6e73; --line: #e5e5ea; --card: #fff; --accent: #0a66ff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #111113; --fg: #f5f5f7; --muted: #a1a1a6; --line: #2c2c2e; --card: #1c1c1e; --accent: #3b8bff; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17.5px/1.65 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--fg); }
+  a { color: var(--accent); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; }
+  header a.logo { font-weight: 650; color: var(--fg); text-decoration: none; }
+  header nav a { margin-left: 20px; color: var(--muted); text-decoration: none; font-size: 15px; }
+  h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.12; letter-spacing: -0.02em; margin: 36px 0 12px; }
+  .byline { color: var(--muted); font-size: 15px; margin-bottom: 28px; }
+  h2 { font-size: 26px; margin: 44px 0 10px; letter-spacing: -0.01em; }
+  h3 { font-size: 19px; margin: 24px 0 6px; }
+  p, li { color: var(--fg); }
+  .muted { color: var(--muted); }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 22px; }
+  .toc ol { margin: 6px 0 0; padding-left: 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15.5px; margin: 12px 0; }
+  td, th { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .path { font-weight: 600; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; padding: 18px 22px; margin: 20px 0; }
+  .callout video { width: 100%; border-radius: 10px; margin-top: 12px; background: #111113; }
+  .btn { display: inline-block; margin-top: 12px; padding: 10px 20px; border-radius: 999px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; font-size: 15.5px; }
+  footer { border-top: 1px solid var(--line); margin-top: 56px; padding: 24px 0 48px; color: var(--muted); font-size: 14px; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="../">GlanceHop</a>
+    <nav><a href="../">The app</a><a href="https://github.com/aditya1910/glancehop">GitHub</a></nav>
+  </header>
+
+  <article>
+    <h1>MacBook external monitor setup: the practical guide</h1>
+    <p class="byline">For a MacBook with one, two or three monitors · Updated 12 December 2026</p>
+
+    <p>You bought a monitor for your MacBook, or you are about to. This guide covers what to check before you buy, how to connect it, and the settings that make a multi-monitor Mac pleasant to use every day.</p>
+
+    <div class="toc"><b>On this page</b>
+      <ol>
+        <li><a href="#how-many">How many monitors your Mac supports</a></li>
+        <li><a href="#connect">Cables and docks</a></li>
+        <li><a href="#arrange">Arrange the displays</a></li>
+        <li><a href="#sharp">Sharp text: resolution and scaling</a></li>
+        <li><a href="#portrait">Portrait monitors and refresh rate</a></li>
+        <li><a href="#windows">Moving windows between monitors</a></li>
+        <li><a href="#cursor">Stop losing the cursor</a></li>
+        <li><a href="#clamshell">Lid closed (clamshell mode)</a></li>
+      </ol>
+    </div>
+
+    <h2 id="how-many">1. How many monitors your Mac supports</h2>
+    <p>Check this before you buy a second or third monitor. The limit comes from the chip, not from the number of ports:</p>
+    <ul>
+      <li><b>Base chips</b> (for example M1, M2, and the base chip in many MacBook Air models) often support only <b>one</b> external display. Some newer base chips support two, sometimes only with the lid closed.</li>
+      <li><b>Pro and Max chips</b> support two to four external displays.</li>
+    </ul>
+    <p>For your exact model, open <a href="https://support.apple.com/specs">Apple's tech specs page</a>, find your MacBook, and look for <span class="path">Display Support</span>. If your Mac supports fewer screens than you want, a dock with <b>DisplayLink</b> can add more, through a driver. DisplayLink is fine for documents and code, less so for video and games.</p>
+
+    <h2 id="connect">2. Cables and docks</h2>
+    <table>
+      <tr><th>Monitor input</th><th>What to use</th></tr>
+      <tr><td>USB-C or Thunderbolt</td><td>One USB-C cable that supports video. It can also charge the MacBook and carry USB, so it is the tidiest option.</td></tr>
+      <tr><td>HDMI</td><td>The HDMI port on newer MacBook Pro models, or a USB-C to HDMI adapter. For 4K at 60 Hz, use HDMI 2.0 or later.</td></tr>
+      <tr><td>DisplayPort</td><td>A USB-C to DisplayPort cable. Good for high refresh rates.</td></tr>
+    </table>
+    <p class="muted">Tip: many USB-C cables carry only charging and data, not video. If the monitor shows "no signal", try the cable that came with the monitor first.</p>
+
+    <h2 id="arrange">3. Arrange the displays</h2>
+    <p>This is the setting most people skip, and it causes most of the cursor confusion later.</p>
+    <ol>
+      <li>Open <span class="path">System Settings &gt; Displays</span> and click <span class="path">Arrange</span>.</li>
+      <li>Drag the screens so they match where they really stand on your desk: left, right, or above the laptop.</li>
+      <li>Line up the edges. If the monitor stands higher than the laptop, put it higher in the picture too. The cursor then crosses exactly where your eyes expect.</li>
+      <li>Choose your <b>main display</b>: the one with the menu bar and the Dock. Usually that is the big monitor in front of you.</li>
+    </ol>
+    <p>Under <span class="path">Use as</span> you can also pick <b>Mirror</b> to show the same picture on both screens, for example for a presentation.</p>
+
+    <h2 id="sharp">4. Sharp text: resolution and scaling</h2>
+    <p>macOS looks sharpest at about <b>220 pixels per inch</b>, which is what MacBook screens have. Most monitors have far fewer:</p>
+    <table>
+      <tr><th>Monitor</th><th>Pixels per inch</th><th>Text on macOS</th></tr>
+      <tr><td>24" 1080p</td><td>about 92</td><td>Soft</td></tr>
+      <tr><td>27" 1440p</td><td>about 109</td><td>Acceptable, a little soft</td></tr>
+      <tr><td>27" 4K</td><td>about 163</td><td>Sharp</td></tr>
+      <tr><td>27" 5K</td><td>about 218</td><td>As sharp as the MacBook</td></tr>
+    </table>
+    <p>To change the text size, select the monitor in <span class="path">System Settings &gt; Displays</span> and choose between <b>Larger Text</b> and <b>More Space</b>. On a 4K monitor, a setting in the middle usually works best.</p>
+
+    <h2 id="portrait">5. Portrait monitors and refresh rate</h2>
+    <p>A monitor turned on its side is great for code, documents and chat. Select it in <span class="path">System Settings &gt; Displays</span> and set <span class="path">Rotation</span> to 90°. Use a stand that can pivot.</p>
+    <p>If your monitor supports more than 60 Hz, set it under <span class="path">Refresh rate</span> on the same page. Scrolling and the cursor feel smoother.</p>
+
+    <h2 id="windows">6. Moving windows between monitors</h2>
+    <ul>
+      <li>Drag a window by its title bar to the other screen.</li>
+      <li>Or use the menu: <span class="path">Window &gt; Move to</span> and the name of the display.</li>
+      <li>Hover over the green button at the top left of a window to see tiling and display options.</li>
+      <li>In <span class="path">System Settings &gt; Desktop &amp; Dock</span>, keep <b>Displays have separate Spaces</b> on, so each monitor has its own desktops and full-screen apps.</li>
+    </ul>
+
+    <h2 id="cursor">7. Stop losing the cursor</h2>
+    <p>With two or three screens, the cursor is often on a different screen from the one you are looking at. You move the mouse and nothing happens where you look. Built-in help:</p>
+    <ul>
+      <li><span class="path">System Settings &gt; Accessibility &gt; Display &gt; Pointer</span>: turn on <b>Shake mouse pointer to locate</b>, and make the pointer larger.</li>
+      <li>Raise the tracking speed in <span class="path">System Settings &gt; Mouse</span> (or Trackpad), so crossing a big screen needs less movement.</li>
+      <li>Arrange the displays correctly (step 3), so the cursor leaves one screen where you expect it to enter the next.</li>
+    </ul>
+
+    <div class="callout">
+      <b>Or let the cursor follow your eyes.</b> <a href="../">GlanceHop</a> is a free Mac app that uses the MacBook's webcam to see which monitor you look at, and moves the cursor to the centre of that monitor. While you stay on that screen, the mouse is fully yours. No eye tracker, and everything stays on your Mac.
+      <video src="../media/demo.mp4" poster="../media/demo-poster.jpg" autoplay muted loop playsinline preload="none" aria-label="Animation: the cursor jumps to the monitor you look at."></video>
+      <a class="btn" href="../">Get GlanceHop, free for Mac</a>
+    </div>
+
+    <h2 id="clamshell">8. Lid closed (clamshell mode)</h2>
+    <p>You can close the MacBook and use only the monitor. Connect the Mac to power, an external display, and an external keyboard and mouse, then close the lid. This frees desk space, and on some models it is the only way to use more external displays. You lose the built-in camera, though, so webcam-based apps need an external camera.</p>
+  </article>
+
+  <footer>
+    Written by the maker of <a href="../">GlanceHop</a>. Found a mistake? <a href="https://github.com/aditya1910/glancehop/issues">Tell me on GitHub</a>.
+  </footer>
+</div>
+</body>
+</html>

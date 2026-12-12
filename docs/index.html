@@ -3,8 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GlanceHop: your cursor follows your eyes across screens</title>
-<meta name="description" content="Look at a screen and the cursor jumps there. For Macs with two or more screens. Uses the webcam only, and everything stays on your Mac.">
+<title>GlanceHop: move your cursor to the monitor you look at (free Mac app)</title>
+<meta name="description" content="GlanceHop is a free Mac app that moves your cursor to the monitor you look at, using only the webcam. For MacBooks with an external monitor or multi-monitor setups. Everything stays on your Mac.">
+<link rel="canonical" href="https://aditya1910.github.io/glancehop/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GlanceHop: your cursor follows your eyes across monitors">
+<meta property="og:description" content="GlanceHop is a free Mac app that moves your cursor to the monitor you look at, using only the webcam. For MacBooks with an external monitor or multi-monitor setups. Everything stays on your Mac.">
+<meta property="og:url" content="https://aditya1910.github.io/glancehop/">
+<meta property="og:image" content="https://aditya1910.github.io/glancehop/media/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GlanceHop: your cursor follows your eyes across monitors">
+<meta name="twitter:description" content="GlanceHop is a free Mac app that moves your cursor to the monitor you look at, using only the webcam. For MacBooks with an external monitor or multi-monitor setups. Everything stays on your Mac.">
+<meta name="twitter:image" content="https://aditya1910.github.io/glancehop/media/og.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "GlanceHop", "description": "GlanceHop is a free Mac app that moves your cursor to the monitor you look at, using only the webcam. For MacBooks with an external monitor or multi-monitor setups. Everything stays on your Mac.", "url": "https://aditya1910.github.io/glancehop/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS 13 or later (Apple silicon)", "downloadUrl": "https://github.com/aditya1910/glancehop/releases/latest/download/GlanceHop.dmg", "softwareVersion": "0.1.0", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": "https://aditya1910.github.io/glancehop/media/og.jpg", "author": {"@type": "Person", "name": "Aditya Dokania", "url": "https://github.com/aditya1910"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does GlanceHop work with one screen?", "acceptedAnswer": {"@type": "Answer", "text": "No. GlanceHop is for two or more screens: a MacBook with an external monitor, or several monitors."}}, {"@type": "Question", "name": "Does it work on Intel Macs or Windows?", "acceptedAnswer": {"@type": "Answer", "text": "Not yet. The beta is for Macs with Apple silicon (M1 or later) on macOS 13 or later."}}, {"@type": "Question", "name": "Does GlanceHop need an eye tracker?", "acceptedAnswer": {"@type": "Answer", "text": "No. It uses the Mac's built-in webcam. Face tracking runs on the Mac, and no images are saved or sent."}}, {"@type": "Question", "name": "Does it work during video calls?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. macOS shares the camera, so Zoom, Meet and Teams keep working while GlanceHop runs."}}, {"@type": "Question", "name": "Is GlanceHop free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is free and open source under the MIT licence."}}]}</script>
 <style>
   :root {
     --bg: #fbfbfd; --fg: #1d1d1f; --muted: #6e6e73; --line: #e5e5ea; --card: #fff;
@@ -66,12 +80,12 @@
       <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#0a66ff"/><path d="M5 14c2.6-4.3 5.6-6.4 9-6.4s6.4 2.1 9 6.4c-2.6 4.3-5.6 6.4-9 6.4S7.6 18.3 5 14z" fill="none" stroke="#fff" stroke-width="2"/><circle cx="14" cy="14" r="3" fill="#fff"/></svg>
       GlanceHop
     </div>
-    <nav><a href="#how">How it works</a><a href="#install">Install</a><a href="#faq">FAQ</a><a href="https://github.com/aditya1910/glancehop">GitHub</a></nav>
+    <nav><a href="#how">How it works</a><a href="#install">Install</a><a href="#faq">FAQ</a><a href="mac-external-monitor-setup/">Monitor setup guide</a><a href="https://github.com/aditya1910/glancehop">GitHub</a></nav>
   </header>
 
   <div class="hero">
     <h1>Look at a screen.<br>Your cursor is already there.</h1>
-    <p class="lead">GlanceHop uses your Mac's webcam to see which screen you look at, and moves the cursor to it. No more dragging the mouse across three monitors to find it.</p>
+    <p class="lead">GlanceHop is a free Mac app that uses your webcam to see which monitor you look at, and moves the cursor to it. No more dragging the mouse across three monitors to find it.</p>
     <div class="actions">
       <a class="btn btn-primary" href="https://github.com/aditya1910/glancehop/releases/latest/download/GlanceHop.dmg">
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -147,7 +161,7 @@
 
   <footer>
     <span>GlanceHop · MIT licence</span>
-    <span><a href="https://github.com/aditya1910/glancehop">Source code</a> · <a href="https://github.com/aditya1910/glancehop/issues">Report a problem</a></span>
+    <span><a href="https://github.com/aditya1910/glancehop">Source code</a> · <a href="https://github.com/aditya1910/glancehop/issues">Report a problem</a> · <a href="mac-external-monitor-setup/">MacBook monitor setup guide</a></span>
   </footer>
 </div>
 <dialog class="coffee" aria-label="Buy me a coffee">

@@ -1,0 +1,14 @@
+# GlanceHop
+
+> GlanceHop is a free, open-source macOS app that moves the mouse cursor to the monitor you look at, using only the Mac's built-in webcam. It is for MacBooks with an external monitor and other multi-monitor Mac setups. Face tracking runs on the Mac (MediaPipe); no images are saved or sent.
+
+- Platform: macOS 13 or later, Apple silicon (M1 or later). Needs two or more screens.
+- Price: free (MIT licence). Download: https://github.com/aditya1910/glancehop/releases/latest/download/GlanceHop.dmg
+- How it works: a 30-second voice-guided calibration the first time; when your gaze moves to another screen, the cursor jumps to that screen's centre; while you stay on a screen, the mouse is fully yours.
+- Pauses when a second face is in view; works during video calls; keeps tracking with a hand on the face.
+
+## Pages
+
+- [GlanceHop home](https://aditya1910.github.io/glancehop/): features, install steps, FAQ
+- [MacBook external monitor setup guide](https://aditya1910.github.io/glancehop/mac-external-monitor-setup/): how many monitors a Mac supports, cables, arranging displays, sharp text, portrait mode, not losing the cursor
+- [Source code](https://github.com/aditya1910/glancehop)
